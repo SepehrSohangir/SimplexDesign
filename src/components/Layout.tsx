@@ -5,6 +5,7 @@ const links = [
   { to: '/work', label: 'Work' },
   { to: '/upcoming', label: 'Upcoming' },
   { to: '/studio', label: 'Studio' },
+  { to: '/contact', label: 'Enquire' },
 ]
 
 export default function Layout() {
@@ -24,6 +25,11 @@ export default function Layout() {
     window.scrollTo(0, 0)
   }, [location.pathname])
 
+  useEffect(() => {
+    document.body.classList.toggle('menu-open', open)
+    return () => document.body.classList.remove('menu-open')
+  }, [open])
+
   return (
     <>
       <a className="skip" href="#main">
@@ -38,24 +44,26 @@ export default function Layout() {
           </span>
         </NavLink>
         <button
-          className="menu-toggle"
-          aria-label="Open menu"
+          className={`menu-toggle${open ? ' is-open' : ''}`}
+          aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
+          aria-controls="site-nav"
           onClick={() => setOpen((v) => !v)}
         >
           <span />
         </button>
-        <nav className={`nav${open ? ' open' : ''}`}>
-          {links.map((link) => (
-            <NavLink key={link.to} to={link.to} className={({ isActive }) => (isActive ? 'active' : '')}>
-              {link.label}
-            </NavLink>
-          ))}
-          <NavLink to="/contact" className="nav-cta">
-            Enquire
-          </NavLink>
-        </nav>
       </header>
+      <nav id="site-nav" className={`nav${open ? ' open' : ''}`}>
+        {links.map((link) => (
+          <NavLink
+            key={link.to}
+            to={link.to}
+            className={({ isActive }) => (link.to === '/contact' ? 'nav-cta' : isActive ? 'active' : '')}
+          >
+            {link.label}
+          </NavLink>
+        ))}
+      </nav>
       <main id="main">
         <Outlet />
       </main>
